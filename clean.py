@@ -37,3 +37,33 @@ for col in df.select_dtypes(include=["number"]).columns:
 print(f"Shape after dropping essential rows: {df.shape}")
 print("Null counts after handling:")
 print(df.isnull().sum())
+
+# EXERCISE 4: Fix types
+print("\n--- EXERCISE 4 ---")
+initial_nat = df["order_date"].isnull().sum()
+df["order_date"] = pd.to_datetime(df["order_date"], errors="coerce")
+new_nat = df["order_date"].isnull().sum() - initial_nat
+print(f"Dates converted to NaT: {new_nat}")
+
+if df["unit_price"].dtype == "object":
+    df["unit_price"] = (
+        df["unit_price"]
+        .astype(str)
+        .str.replace("$", "", regex=False)
+        .str.replace(",", "", regex=False)
+        .astype(float)
+    )
+else:
+    df["unit_price"] = df["unit_price"].astype(float)
+
+df["quantity_sold"] = df["quantity_sold"].astype(int)
+df["revenue"] = (df["unit_price"] * df["quantity_sold"]).round(2)
+
+print("Datatypes:")
+print(df.dtypes)
+
+# EXERCISE 5: Check duplicates
+print("\n--- EXERCISE 5 ---")
+print(f"Duplicate rows found: {df.duplicated().sum()}")
+df = df.drop_duplicates()
+print(f"Shape after removing duplicates: {df.shape}")
