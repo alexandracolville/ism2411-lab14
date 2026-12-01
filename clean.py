@@ -1,6 +1,6 @@
-#1 
-#2 
-#3 
+#1. Dropping rows missing essential identifiers is ambiguous because we lose valuable transaction data. I would want to know if backup logs exist to recover them.
+#2. The comments explain the business rationale behind every decision, such as keeping negative revenues as legitimate customer returns.
+#3. The presence of negative unit prices and revenues stood out, representing real customer refunds rather than data corruption.
 
 import pandas as pd
 
