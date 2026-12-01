@@ -45,16 +45,14 @@ df["order_date"] = pd.to_datetime(df["order_date"], errors="coerce")
 new_nat = df["order_date"].isnull().sum() - initial_nat
 print(f"Dates converted to NaT: {new_nat}")
 
-if df["unit_price"].dtype == "object":
-    df["unit_price"] = (
-        df["unit_price"]
-        .astype(str)
-        .str.replace("$", "", regex=False)
-        .str.replace(",", "", regex=False)
-        .astype(float)
-    )
-else:
-    df["unit_price"] = df["unit_price"].astype(float)
+# Clean and convert unit_price: strip '$' and ',' from strings, then convert to float
+df["unit_price"] = (
+    df["unit_price"]
+    .astype(str)
+    .str.replace("$", "", regex=False)
+    .str.replace(",", "", regex=False)
+    .astype(float)
+)
 
 df["quantity_sold"] = df["quantity_sold"].astype(int)
 df["revenue"] = (df["unit_price"] * df["quantity_sold"]).round(2)
@@ -67,3 +65,25 @@ print("\n--- EXERCISE 5 ---")
 print(f"Duplicate rows found: {df.duplicated().sum()}")
 df = df.drop_duplicates()
 print(f"Shape after removing duplicates: {df.shape}")
+
+# EXERCISE 6: Describe
+print("\n--- EXERCISE 6 ---")
+print(df.describe())
+
+# Analytical Comments:
+# - Negative revenue represents customer returns / refunds (real money returned).
+# - Quantity of 9,999 is a keyboard placeholder entered by staff, not a real order.
+# Action: Drop rows with quantity_sold == 9999, but keep negative revenues.
+df = df[df["quantity_sold"] != 9999]
+
+# EXERCISE 7: Save
+print("\n--- EXERCISE 7 ---")
+df.to_csv("data/clean_sales.csv", index=False)
+
+print("Reload check (no parse):")
+pd.read_csv("data/clean_sales.csv").info()
+
+print("\nReload check (with parse_dates):")
+df_clean = pd.read_csv("data/clean_sales.csv", parse_dates=["order_date"])
+df_clean.info()
+print(f"Final shape: {df_clean.shape}")
